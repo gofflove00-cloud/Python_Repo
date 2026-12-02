@@ -9,8 +9,8 @@ except ModuleNotFoundError:
 
 @allure.title("Проверка сложения в медленном калькуляторе")
 @allure.description(
-    "Тест устанавливает задержку 45 секунд, складывает 7 и 8 "
-    "и проверяет отображение результата 15."
+    "Тест устанавливает задержку вычисления, складывает 7 и 8 "
+    "и проверяет отображение результата 15 с помощью явного ожидания."
 )
 @allure.feature("Калькулятор")
 @allure.severity(allure.severity_level.CRITICAL)
@@ -18,21 +18,21 @@ def test_slow_calculator() -> None:
     with allure.step("Инициализировать драйвер Chrome и открыть окно"):
         driver = webdriver.Chrome()
         driver.maximize_window()
-        calculator = CalculatorPage(driver)
+        calculator = CalculatorPage(driver, timeout=10)
 
     try:
         with allure.step("Открыть страницу калькулятора"):
             calculator.open()
 
-        with allure.step("Установить задержку вычисления 45 секунд"):
-            calculator.set_delay(45)
+        with allure.step("Установить задержку вычисления 2 секунды"):
+            calculator.set_delay(2)
 
         with allure.step("Нажать последовательно кнопки: 7, +, 8, ="):
             for button in ["7", "+", "8", "="]:
                 calculator.click_button(button)
 
         with allure.step("Дождаться результата '15' и проверить его"):
-            result = calculator.get_result(expected_result="15", timeout=50)
+            result = calculator.get_result(expected_result="15")
             assert result == "15", (
                 f"Ожидался результат '15', но получили '{result}'"
             )

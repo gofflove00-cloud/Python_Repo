@@ -14,9 +14,10 @@ class CalculatorPage:
     DELAY_INPUT = (By.CSS_SELECTOR, "#delay")
     SCREEN = (By.CSS_SELECTOR, ".screen")
 
-    def __init__(self, driver: WebDriver) -> None:
-        """Инициализирует страницу калькулятора."""
+    def __init__(self, driver: WebDriver, timeout: int = 10) -> None:
+        """Инициализирует страницу калькулятора и объект ожидания."""
         self.driver = driver
+        self.wait = WebDriverWait(driver, timeout)
 
     def open(self) -> None:
         """Открывает страницу калькулятора в браузере."""
@@ -24,19 +25,21 @@ class CalculatorPage:
 
     def set_delay(self, seconds: int) -> None:
         """Устанавливает задержку вычисления в секундах."""
-        delay_field = self.driver.find_element(*self.DELAY_INPUT)
+        delay_field = self.wait.until(
+            EC.visibility_of_element_located(self.DELAY_INPUT)
+        )
         delay_field.clear()
         delay_field.send_keys(str(seconds))
 
     def click_button(self, button_text: str) -> None:
         """Нажимает на кнопку калькулятора с заданным текстом."""
         locator = (By.XPATH, f"//span[text()='{button_text}']")
-        self.driver.find_element(*locator).click()
+        button = self.wait.until(EC.element_to_be_clickable(locator))
+        button.click()
 
-    def get_result(self, expected_result: str, timeout: int = 50) -> str:
+    def get_result(self, expected_result: str) -> str:
         """Ожидает появления ожидаемого результата и возвращает его текст."""
-        wait = WebDriverWait(self.driver, timeout)
-        wait.until(
+        self.wait.until(
             EC.text_to_be_present_in_element(
                 self.SCREEN, str(expected_result)
             )
